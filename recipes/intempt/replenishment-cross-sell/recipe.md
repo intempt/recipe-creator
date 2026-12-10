@@ -80,18 +80,33 @@ portable:
       to reorder. Below it, as a cross sell, show two products from {product_catalog} in the same category that pair with
       it, each with image, name and link. If the brand kit has no logo, use the brand name as a plain text header.
   - id: s4
+    builds: email
+    uses:
+    - s2
+    - consumable_purchase
+    - product_catalog
+    dependsOn:
+    - s2
+    instruction: Write a short second reorder reminder for the same users in the segment from "Find who is due to reorder".
+      It has a different subject and opening line from "Write the reorder reminder", names the same product ({consumable_purchase.product})
+      and quantity ({consumable_purchase.quantity}), and has the same one button linking to that product's page in {product_catalog}
+      to reorder. No cross sell block. If the brand kit has no logo, use the brand name as a plain text header.
+  - id: s5
     builds: automation
     uses:
     - s2
     - s3
+    - s4
     - consumable_purchase
     - email_channel
     dependsOn:
     - s2
     - s3
+    - s4
     instruction: Build an automation triggered when a user enters the segment from "Find who is due to reorder". It sends
       the email from "Write the reorder reminder" through {email_channel} at once. After 3 days, if the user has not done
-      {consumable_purchase} since, it sends the same email once more. Each user gets at most two reminders per reorder cycle.
+      {consumable_purchase} since, it sends the email from "Write the reorder follow-up" once. Each user gets at most two
+      reminders per reorder cycle.
 ---
 
 # Replenishment and cross sell
@@ -110,6 +125,10 @@ Build a new segment of users named "Due to Reorder". A user is in it when their 
 
 Write a reorder reminder email for users in the segment from "Find who is due to reorder". It names the product from their latest consumable purchase (product) and the quantity (quantity), says they are likely to run out within a few days, and has one button linking to that product's page in product catalog to reorder. Below it, as a cross sell, show two products from product catalog in the same category that pair with it, each with image, name and link. If the brand kit has no logo, use the brand name as a plain text header.
 
-## Step 4: Remind before they run dry
+## Step 4: Write the reorder follow-up
 
-Build an automation triggered when a user enters the segment from "Find who is due to reorder". It sends the email from "Write the reorder reminder" through email channel at once. After 3 days, if the user has not done consumable purchase since, it sends the same email once more. Each user gets at most two reminders per reorder cycle.
+Write a short second reorder reminder for the same users in the segment from "Find who is due to reorder". It has a different subject and opening line from "Write the reorder reminder", names the same product (product) and quantity (quantity), and has the same one button linking to that product's page in product catalog to reorder. No cross sell block. If the brand kit has no logo, use the brand name as a plain text header.
+
+## Step 5: Remind before they run dry
+
+Build an automation triggered when a user enters the segment from "Find who is due to reorder". It sends the email from "Write the reorder reminder" through email channel at once. After 3 days, if the user has not done consumable purchase since, it sends the email from "Write the reorder follow-up" once. Each user gets at most two reminders per reorder cycle.
