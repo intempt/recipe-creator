@@ -138,8 +138,8 @@ portable:
     instruction: Build an automation triggered when a user enters the segment from "Pick who is worth nudging", at most once
       per {nudge_cooldown}. It sends the email from "Write the nudge", waits {touch_interval}, sends it again, waits {touch_interval},
       and sends it a third time; each send shows the user's first untouched feature at that moment. It stops when the user
-      leaves the segment or does {cancel_flow_event}. When no per-user feature value exists, each of the three sends uses
-      the same nudge; never fewer sends.
+      leaves the segment or does {cancel_flow_event}. When no per-user feature value exists, each of the three emails carries
+      the same nudge, written anew for that email; never fewer than three.
   - id: s5
     builds: automation
     uses:
@@ -175,7 +175,7 @@ Write an email for paying users that introduces the first feature in their attri
 
 ## Step 4: One feature every two weeks
 
-Build an automation triggered when a user enters the segment from "Pick who is worth nudging", at most once per 30 d. It sends the email from "Write the nudge", waits 14 d, sends it again, waits 14 d, and sends it a third time; each send shows the user's first untouched feature at that moment. It stops when the user leaves the segment or does cancel flow event. When no per-user feature value exists, each of the three sends uses the same nudge; never fewer sends.
+Build an automation triggered when a user enters the segment from "Pick who is worth nudging", at most once per 30 d. It sends the email from "Write the nudge", waits 14 d, sends it again, waits 14 d, and sends it a third time; each send shows the user's first untouched feature at that moment. It stops when the user leaves the segment or does cancel flow event. When no per-user feature value exists, each of the three emails carries the same nudge, written anew for that email; never fewer than three.
 
 ## Step 5: Email the weekly adoption digest
 
