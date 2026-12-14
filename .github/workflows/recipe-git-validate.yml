@@ -52,6 +52,7 @@ jobs:
   # Runs on EVERY pull request to staging, label or not (see the header). It stays
   # red while a draft is in the tree. It is advisory: no ruleset requires it.
   recipe-label:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: intempt-ubuntu-github-runner
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -70,8 +71,7 @@ jobs:
   git-validate:
     # `labeled` fires for every label; only this one should start a run.
     if: >-
-      contains(github.event.pull_request.labels.*.name, 'validate-recipes') &&
-      (github.event.action != 'labeled' || github.event.label.name == 'validate-recipes')
+      ${{ github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'validate-recipes') && (github.event.action != 'labeled' || github.event.label.name == 'validate-recipes')) }}
     runs-on: intempt-ubuntu-github-runner
     outputs:
       passed: ${{ steps.check.outputs.passed }}
@@ -100,7 +100,7 @@ jobs:
 
   git-validate-writeback:
     needs: [git-validate]
-    if: needs.git-validate.outputs.passed != '0'
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && (needs.git-validate.outputs.passed != '0') }}
     runs-on: intempt-ubuntu-github-runner
     permissions:
       contents: write
