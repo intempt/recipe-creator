@@ -66,7 +66,7 @@ def entries(text):
     return list(rc.text_fields(front)) + [("body", body)]
 
 
-def scan_text(text):
+def scan_text(text, found_entries=None):
     findings = []
     seen = set()
 
@@ -85,7 +85,7 @@ def scan_text(text):
             "fix": FIX,
         })
 
-    for where, value in entries(text):
+    for where, value in (entries(text) if found_entries is None else found_entries):
         urls = [(m.start(), m.end(), m.group(0)) for m in URL.finditer(value)]
         for start, _, url in urls:
             if workspace_link(url):
@@ -102,15 +102,17 @@ def scan_text(text):
 
 
 def scan_file(path):
-    return scan_text(pathlib.Path(path).read_text(encoding="utf-8"))
+    path = pathlib.Path(path)
+    text = path.read_text(encoding="utf-8")
+    return scan_text(text, rc.json_text_fields(text) if path.suffix == ".json" else None)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Flag values in a recipe.md that only exist in the author's workspace.")
-    parser.add_argument("paths", nargs="+", type=pathlib.Path, help="recipe.md files, or folders to search for them")
+    parser.add_argument("paths", nargs="+", type=pathlib.Path, help="recipe.md, recipe.json or draft/*.md files, or folders to search for them")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    files = rc.recipe_files(args.paths)
+    files = rc.all_recipe_files(args.paths)
     if not files:
         print("portability: no recipe.md found", file=sys.stderr)
         return 2
