@@ -16,8 +16,8 @@ python3 scripts/check_recipe_prerequisites.py
 python3 scripts/build_artifacts.py --out /tmp/catalog --check
 python3 scripts/tests/test_recipe_contract.py
 for t in scripts/tests/test_*.py; do python3 "$t" || exit 1; done
-python3 scripts/injection.py recipes examples
-python3 scripts/portability.py recipes examples
+python3 scripts/injection.py recipes examples draft
+python3 scripts/portability.py recipes examples draft
 python3 scripts/normalise_recipe.py --check recipes examples
 python3 scripts/validate_recipes.py --lint
 python3 scripts/validate_recipes.py --recipes examples --lint && python3 scripts/rebuild_bodies.py --recipes examples --check

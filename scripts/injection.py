@@ -70,7 +70,7 @@ def in_scope(scope, kind, where):
     if scope == "all":
         return True
     if scope == "descriptions":
-        return kind == "frontmatter" and (where == "description" or (where.startswith("steps.") and where.endswith(".description")))
+        return kind in ("frontmatter", "all") and (where == "description" or (where.startswith("steps.") and where.endswith(".description")))
     return scope == kind or kind == "all"
 
 
@@ -83,7 +83,7 @@ def line_of(text, index):
     return text.count("\n", 0, index) + 1
 
 
-def scan_text(text, patterns):
+def scan_text(text, patterns, found_entries=None):
     findings = []
 
     def add(p, where, value, index, evidence):
@@ -97,7 +97,7 @@ def scan_text(text, patterns):
             "message": p["message"],
         })
 
-    for where, kind, value in entries(text):
+    for where, kind, value in (entries(text) if found_entries is None else found_entries):
         for p in patterns:
             if not in_scope(p["scope"], kind, where):
                 continue
@@ -118,15 +118,21 @@ def scan_text(text, patterns):
     return findings
 
 
+def json_entries(text):
+    return [(where, "all", value) for where, value in rc.json_text_fields(text)]
+
+
 def scan_file(path, patterns=None):
     if patterns is None:
         _, patterns = load_patterns()
-    return scan_text(pathlib.Path(path).read_text(encoding="utf-8"), patterns)
+    path = pathlib.Path(path)
+    text = path.read_text(encoding="utf-8")
+    return scan_text(text, patterns, json_entries(text) if path.suffix == ".json" else None)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Scan recipe.md files for prompt injection aimed at the agent, the engine or the reviewer.")
-    parser.add_argument("paths", nargs="+", type=pathlib.Path, help="recipe.md files, or folders to search for them")
+    parser.add_argument("paths", nargs="+", type=pathlib.Path, help="recipe.md, recipe.json or draft/*.md files, or folders to search for them")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
@@ -134,7 +140,7 @@ def main():
     except PatternsTampered as exc:
         print(f"injection: {exc}", file=sys.stderr)
         return 2
-    files = rc.recipe_files(args.paths)
+    files = rc.all_recipe_files(args.paths)
     if not files:
         print("injection: no recipe.md found", file=sys.stderr)
         return 2

@@ -103,6 +103,62 @@ class InARepo(unittest.TestCase):
         self.assertEqual(gate.person_commits("staging"), [])
         self.assertEqual(gate.main(["--base", "staging", "--labels", "[]"]), 0)
 
+    def test_a_person_spoofing_the_bot_email_on_a_fork_pr_fails(self):
+        self.commit("looks like the bot", {"recipes/intempt/a/recipe.json": "{}\n"},
+                    recipe_draft.BOT_NAME, recipe_draft.BOT_EMAIL)
+        self.assertEqual(gate.main(["--base", "base", "--labels", "[]", "--fork"]), 1)
+        self.assertEqual(gate.person_commits("base", fork=True)[0].split()[2],
+                         "recipes/intempt/a/recipe.json")
+
+    def test_a_change_hidden_in_a_merge_commit_fails(self):
+        self.git("checkout", "-q", "-b", "pr")
+        self.commit("write-back", {"recipes/intempt/x/recipe.md": "x\n"},
+                    recipe_draft.BOT_NAME, recipe_draft.BOT_EMAIL)
+        self.git("checkout", "-q", "staging")
+        self.commit("on staging", {"scripts/y.py": "y\n"}, "Base", "base@example.com")
+        self.git("checkout", "-q", "pr")
+        who = {"GIT_AUTHOR_NAME": "Beso", "GIT_AUTHOR_EMAIL": "beso@intempt.com",
+               "GIT_COMMITTER_NAME": "Beso", "GIT_COMMITTER_EMAIL": "beso@intempt.com"}
+        self.git("merge", "-q", "--no-ff", "--no-commit", "staging", env=who)
+        (self.repo / "recipes/intempt/a/recipe.md").write_text("evil\n")
+        (self.repo / "recipes/intempt/x/recipe.md").write_text("evil too\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "merge staging", env=who)
+        people = gate.person_commits("staging")
+        self.assertEqual(sorted(p.split()[2] for p in people),
+                         ["recipes/intempt/a/recipe.md", "recipes/intempt/x/recipe.md"])
+        self.assertEqual(gate.main(["--base", "staging", "--labels", "[]"]), 1)
+
+    def test_a_person_editing_after_the_write_back_fails(self):
+        self.commit("write-back", {"recipes/intempt/x/recipe.md": "x\n"},
+                    recipe_draft.BOT_NAME, recipe_draft.BOT_EMAIL)
+        self.commit("tweak", {"recipes/intempt/x/recipe.md": "tweaked\n"}, "Beso", "beso@intempt.com")
+        self.commit("write-back 2", {"recipes/intempt/y/recipe.md": "y\n"},
+                    recipe_draft.BOT_NAME, recipe_draft.BOT_EMAIL)
+        self.assertEqual(self.run_gate(), 1)
+
+    def test_a_person_deleting_a_recipe_fails(self):
+        self.commit("rm", {}, "Beso", "beso@intempt.com", remove=["recipes/intempt/a/recipe.md"])
+        self.assertEqual(self.run_gate(), 1)
+
+    def test_a_fork_pr_without_recipes_changes_passes(self):
+        self.commit("code", {"scripts/x.py": "x\n"}, "Out", "out@example.com")
+        self.assertEqual(gate.main(["--base", "base", "--labels", "[]", "--fork"]), 0)
+
+    def test_a_fork_draft_must_name_its_own_org(self):
+        self.commit("draft", {"draft/x.md": "---\nauthor:\n  name: Out\n---\n# X\n"}, "Out", "out@example.com")
+        self.assertEqual(gate.fork_owner_problems(["draft/x.md"]),
+                         ["draft/x.md: author.org_name is missing, which means 'intempt'"])
+        self.commit("claims intempt", {"draft/x.md": "---\nauthor:\n  org_name: intempt\n---\n# X\n"},
+                    "Out", "out@example.com")
+        self.assertEqual(len(gate.fork_owner_problems(["draft/x.md"])), 1)
+        code, message = verdict([], ["draft/x.md"], [LABEL], gate.fork_owner_problems(["draft/x.md"]))
+        self.assertEqual(code, 1)
+        self.assertIn("org_name", message)
+        self.commit("own org", {"draft/x.md": "---\nauthor:\n  org_name: acme\n---\n# X\n"},
+                    "Out", "out@example.com")
+        self.assertEqual(gate.fork_owner_problems(["draft/x.md"]), [])
+
     def test_other_paths_need_nothing(self):
         self.commit("code", {"scripts/x.py": "x\n", "USAGE.md": "how\n"}, "Beso", "beso@intempt.com")
         self.assertEqual(self.run_gate(), 0)
