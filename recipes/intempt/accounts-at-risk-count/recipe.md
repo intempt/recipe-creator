@@ -90,10 +90,11 @@ portable:
     - championInactivityWindow
     - ticketLookback
     instruction: 'Build a new segment of accounts named "Accounts at Risk". An account is in it when any one of these is true:
-      (a) the number of its users who did {session_start} in the last {trailingWindow} is at least {distinctUserDropThreshold}%
-      lower than in the {baselineWindow} before that; (b) its user with the most {session_start} events in the last 30 days
-      did not do {session_start} in the last {championInactivityWindow}; (c) one of its users did {ticket_created} with {ticket_created.priority}
-      equal to P1 or High in the last {ticketLookback}.'
+      (a) its average number of users per week who did {session_start} in the last {trailingWindow} is at least {distinctUserDropThreshold}%
+      lower than its average per week in the {baselineWindow} before that (count the users of each week on its own, then average
+      the weeks); (b) its user with the most {session_start} events in the last 30 days did not do {session_start} in the
+      last {championInactivityWindow}; (c) one of its users did {ticket_created} with {ticket_created.priority} equal to P1
+      or High in the last {ticketLookback}.'
   - id: s2
     builds: automation
     uses:
@@ -111,11 +112,12 @@ portable:
     - s1
     instruction: 'Build an automation that runs every Monday at 08:00 on a schedule. Each run it analyzes the accounts in
       the segment from "Find accounts going quiet" and writes these figures: the number of accounts in it now and 7 days ago;
-      the number of accounts not in it whose users doing {session_start} fell between {earlyWarningDropThreshold}% and {distinctUserDropThreshold}%
-      over the last {trailingWindow} against the {baselineWindow} before, called accounts to watch; the revenue at risk, the
-      sum of the latest {subscription_started.amount} of each account in the segment; the {topAccountCount} accounts in the
-      segment with the highest amount, each by name; the counts split by {account_tier} when it is set. Then it emails these
-      figures as plain-text lines, each with its window, to {digest_recipients}. Nothing else is sent.'
+      the number of accounts not in it whose average number of users per week doing {session_start} fell between {earlyWarningDropThreshold}%
+      and {distinctUserDropThreshold}% over the last {trailingWindow} against the average per week in the {baselineWindow}
+      before, called accounts to watch; the revenue at risk, the sum of the latest {subscription_started.amount} of each account
+      in the segment; the {topAccountCount} accounts in the segment with the highest amount, each by name; the counts split
+      by {account_tier} when it is set. Then it emails these figures as plain-text lines, each with its window, to {digest_recipients}.
+      Nothing else is sent.'
 ---
 
 # Accounts at risk
@@ -124,8 +126,8 @@ Slash command: /accounts-at-risk-count
 
 ## Step 1: Find accounts going quiet
 
-Build a new segment of accounts named "Accounts at Risk". An account is in it when any one of these is true: (a) the number of its users who did session start in the last 4 w is at least 30% lower than in the 8 w before that; (b) its user with the most session start events in the last 30 days did not do session start in the last 14 d; (c) one of its users did ticket created with priority equal to P1 or High in the last 30 d.
+Build a new segment of accounts named "Accounts at Risk". An account is in it when any one of these is true: (a) its average number of users per week who did session start in the last 4 w is at least 30% lower than its average per week in the 8 w before that (count the users of each week on its own, then average the weeks); (b) its user with the most session start events in the last 30 days did not do session start in the last 14 d; (c) one of its users did ticket created with priority equal to P1 or High in the last 30 d.
 
 ## Step 2: Email the weekly at-risk digest
 
-Build an automation that runs every Monday at 08:00 on a schedule. Each run it analyzes the accounts in the segment from "Find accounts going quiet" and writes these figures: the number of accounts in it now and 7 days ago; the number of accounts not in it whose users doing session start fell between 10% and 30% over the last 4 w against the 8 w before, called accounts to watch; the revenue at risk, the sum of the latest amount of each account in the segment; the 5 accounts in the segment with the highest amount, each by name; the counts split by account tier when it is set. Then it emails these figures as plain-text lines, each with its window, to the email addresses that get the weekly digest. Nothing else is sent.
+Build an automation that runs every Monday at 08:00 on a schedule. Each run it analyzes the accounts in the segment from "Find accounts going quiet" and writes these figures: the number of accounts in it now and 7 days ago; the number of accounts not in it whose average number of users per week doing session start fell between 10% and 30% over the last 4 w against the average per week in the 8 w before, called accounts to watch; the revenue at risk, the sum of the latest amount of each account in the segment; the 5 accounts in the segment with the highest amount, each by name; the counts split by account tier when it is set. Then it emails these figures as plain-text lines, each with its window, to the email addresses that get the weekly digest. Nothing else is sent.

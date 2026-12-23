@@ -105,10 +105,11 @@ portable:
     - usage_growth_window
     - growth_baseline_window
     instruction: 'Create a computed account attribute named expansion_signal_score, a number from 0 to 100, for accounts whose
-      {account_plan} has a value that is not free or trial. Score from: (a) growth in distinct {account_usage_event.user_id}
-      in the last {usage_growth_window} against the {growth_baseline_window} before; (b) growth in distinct {account_usage_event.feature}
-      values per active user over the same windows; (c) the share of the account''s users active in the last {usage_growth_window}.
-      Also store the strongest signal as user-growth, feature-depth or seat-coverage.'
+      {account_plan} has a value that is not free or trial. Score from: (a) growth in the average number of distinct {account_usage_event.user_id}
+      per day in the last {usage_growth_window} against the average per day in the {growth_baseline_window} before; (b) growth
+      in the average number of distinct {account_usage_event.feature} values per active user per day over the same windows
+      (count each day on its own, then average the days of the window); (c) the share of the account''s users active in the
+      last {usage_growth_window}. Also store the strongest signal as user-growth, feature-depth or seat-coverage.'
   - id: s2
     builds: segment
     uses:
@@ -175,7 +176,7 @@ Slash command: /usage-spike-expansion-play
 
 ## Step 1: Score the expansion signals
 
-Create a computed account attribute named expansion_signal_score, a number from 0 to 100, for accounts whose account plan has a value that is not free or trial. Score from: (a) growth in distinct user id in the last 30 d against the 90 d before; (b) growth in distinct feature values per active user over the same windows; (c) the share of the account's users active in the last 30 d. Also store the strongest signal as user-growth, feature-depth or seat-coverage.
+Create a computed account attribute named expansion_signal_score, a number from 0 to 100, for accounts whose account plan has a value that is not free or trial. Score from: (a) growth in the average number of distinct user id per day in the last 30 d against the average per day in the 90 d before; (b) growth in the average number of distinct feature values per active user per day over the same windows (count each day on its own, then average the days of the window); (c) the share of the account's users active in the last 30 d. Also store the strongest signal as user-growth, feature-depth or seat-coverage.
 
 ## Step 2: Find accounts outgrowing the plan
 
