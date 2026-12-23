@@ -92,12 +92,14 @@ portable:
     - s1
     instruction: 'Build an automation that runs every Monday at 08:00 on a schedule. Each run it analyzes accounts by the
       attribute from "Score account engagement" and writes these figures: the {highlight_count} accounts with the highest
-      score, by name; the accounts whose score over the last {comparison_window} is more than {drop_threshold}% below the
-      same formula over the {baseline_window} before, by name and count; the accounts whose score grew more than {growth_threshold}%
-      on that comparison, by name and count; the {highlight_count} accounts with the largest score growth against 7 days ago;
-      the accounts whose users doing {session_start_event} fell over that comparison while their {click_event} count changed
-      less than 10%, as single-threaded accounts. Then it emails these figures as plain-text lines, each with its window,
-      to {digest_recipients}. Nothing else is sent.'
+      score, by name; the accounts whose weekly score over the last {comparison_window} is more than {drop_threshold}% below
+      their weekly score over the {baseline_window} before, by name and count (the weekly score is the same formula worked
+      out for each week on its own, then averaged over the weeks of the period, so a short and a long period compare fairly);
+      the accounts whose score grew more than {growth_threshold}% on that comparison, by name and count; the {highlight_count}
+      accounts with the largest score growth against 7 days ago; the accounts whose average number of users per week doing
+      {session_start_event} fell over that comparison while their average {click_event} count per week changed less than 10%,
+      as single-threaded accounts. Then it emails these figures as plain-text lines, each with its window, to {digest_recipients}.
+      Nothing else is sent.'
 ---
 
 # Account engagement score trend
@@ -110,4 +112,4 @@ Build a new attribute on accounts named "engagement_score". Its value is the num
 
 ## Step 2: Email the weekly engagement digest
 
-Build an automation that runs every Monday at 08:00 on a schedule. Each run it analyzes accounts by the attribute from "Score account engagement" and writes these figures: the 5 accounts with the highest score, by name; the accounts whose score over the last 4 w is more than 30% below the same formula over the 8 w before, by name and count; the accounts whose score grew more than 50% on that comparison, by name and count; the 5 accounts with the largest score growth against 7 days ago; the accounts whose users doing session start event fell over that comparison while their click event count changed less than 10%, as single-threaded accounts. Then it emails these figures as plain-text lines, each with its window, to the email addresses that get the digest. Nothing else is sent.
+Build an automation that runs every Monday at 08:00 on a schedule. Each run it analyzes accounts by the attribute from "Score account engagement" and writes these figures: the 5 accounts with the highest score, by name; the accounts whose weekly score over the last 4 w is more than 30% below their weekly score over the 8 w before, by name and count (the weekly score is the same formula worked out for each week on its own, then averaged over the weeks of the period, so a short and a long period compare fairly); the accounts whose score grew more than 50% on that comparison, by name and count; the 5 accounts with the largest score growth against 7 days ago; the accounts whose average number of users per week doing session start event fell over that comparison while their average click event count per week changed less than 10%, as single-threaded accounts. Then it emails these figures as plain-text lines, each with its window, to the email addresses that get the digest. Nothing else is sent.
