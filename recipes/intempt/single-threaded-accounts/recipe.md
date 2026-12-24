@@ -1,7 +1,8 @@
 ---
 frontmatter_id: single-threaded-accounts
 slash_command: /single-threaded-accounts
-description: Enterprise accounts where nobody has logged in for a month, the highest-stakes version of a churn signal, checked in on personally and flagged to the key accounts team.
+description: 'Enterprise accounts where nobody has logged in for a month, the highest-stakes version of a churn signal: a
+  personal check-in email ready to send, and a weekly alert to the key accounts team.'
 author:
   name: Intempt
   last_name: Technologies
@@ -10,12 +11,9 @@ author:
 classification:
   industry:
   - saas-b2b-tech
-prerequisites:
-  integrations:
-    - { value: slack, severity: recommended }
 portable:
-  summary: 'Single-threaded accounts: finds enterprise accounts with no logins for 30 days, sends each a personal check-in
-    email from their account manager, and alerts the key accounts team on Slack.'
+  summary: Finds enterprise accounts with no logins for 30 days every week, emails the key accounts team their names, and
+    gives them a personal check-in email to send.
   parameters:
   - name: employee_threshold
     type: number
@@ -41,6 +39,10 @@ portable:
     - warm and personal
     - formal
     - casual
+  - name: alert_recipients
+    type: string
+    label: Email addresses of the key accounts team
+    required: true
   requirements:
   - slot: account_employees
     kind: attribute
@@ -48,21 +50,14 @@ portable:
   - slot: session_start
     kind: event
     meaning: A user started a session in the product
-  - slot: key_accounts_channel
-    kind: integration
-    meaning: Slack workspace with the key accounts team channel
-    channel: slack
   steps:
   - id: s1
     builds: segment
     uses:
     - account_employees
-    - session_start
     - employee_threshold
-    - quiet_window
-    instruction: 'Build a segment of accounts named "Enterprise Accounts Going Quiet". An account is in the segment only when
-      all of these are true: its {account_employees} is {employee_threshold} or more, and the users in the account together
-      did not do {session_start} in the last {quiet_window}.'
+    instruction: Build a segment of accounts named "Enterprise Accounts". An account is in the segment when its {account_employees}
+      is {employee_threshold} or more.
   - id: s2
     builds: email_plain
     uses:
@@ -71,36 +66,41 @@ portable:
     - email_tone
     dependsOn:
     - s1
-    instruction: 'For each account in "Enterprise Accounts Going Quiet", write a plain-text email as a personal note from
-      their account manager. Ask how things are going and offer a quick call. Use exactly {email_sentences} sentences, a {email_tone}
-      tone, no product pitch, and no discount language. Take names and addresses from the member list in the result of the
-      step that built the list (at most 20, then how many more); never write a placeholder or ask the reader to paste anything
-      in. The plain-text email is plain text only: no HTML tags, no markup and no unsubscribe line.'
+    instruction: 'Write one plain-text check-in email from an account manager to a contact at an account in the segment from
+      "Build the enterprise list". Greet the contact by first name, ask how things are going and offer a quick call. Use exactly
+      {email_sentences} sentences, a {email_tone} tone, no product pitch and no discount language. Plain text only: no HTML
+      tags, no markup and no unsubscribe line. Save it; nothing is sent.'
   - id: s3
-    builds: slack
+    builds: automation
     uses:
     - s1
-    - key_accounts_channel
+    - s2
+    - session_start
+    - quiet_window
+    - alert_recipients
     dependsOn:
     - s1
-    instruction: Write it for the key accounts team channel in {key_accounts_channel}. For each account in "Enterprise Accounts
-      Going Quiet", name the account and its employee count so the team can prioritize outreach before it becomes a renewal
-      problem. Take names and addresses from the member list in the result of the step that built the list (at most 20, then
-      how many more); never write a placeholder or ask the reader to paste anything in.
+    - s2
+    instruction: 'Build an automation that runs every Monday at 08:00 on a schedule. Each run an analysis reads the accounts
+      in the segment from "Build the enterprise list" and finds the quiet ones: accounts none of whose users did {session_start}
+      in the last {quiet_window}. It writes plain-text lines: how many accounts are quiet, then each one''s name, employee
+      count and the date of its last {session_start} (at most 20 accounts, then how many more). Then it emails these lines
+      to {alert_recipients}, with one line asking the account managers to send their contact the email from "Draft a personal
+      check-in". When no account is quiet, no email is sent. Nothing is sent to the accounts.'
 ---
 
 # Single-threaded enterprise accounts going quiet
 
 Slash command: /single-threaded-accounts
 
-## Step 1: Build the quiet-enterprise list
+## Step 1: Build the enterprise list
 
-Build a segment of accounts named "Enterprise Accounts Going Quiet". An account is in the segment only when all of these are true: its account employees is 1000 or more, and the users in the account together did not do session start in the last 30 d.
+Build a segment of accounts named "Enterprise Accounts". An account is in the segment when its account employees is 1000 or more.
 
 ## Step 2: Draft a personal check-in
 
-For each account in "Enterprise Accounts Going Quiet", write a plain-text email as a personal note from their account manager. Ask how things are going and offer a quick call. Use exactly 3 sentences, a warm and personal tone, no product pitch, and no discount language. Take names and addresses from the member list in the result of the step that built the list (at most 20, then how many more); never write a placeholder or ask the reader to paste anything in. The plain-text email is plain text only: no HTML tags, no markup and no unsubscribe line.
+Write one plain-text check-in email from an account manager to a contact at an account in the segment from "Build the enterprise list". Greet the contact by first name, ask how things are going and offer a quick call. Use exactly 3 sentences, a warm and personal tone, no product pitch and no discount language. Plain text only: no HTML tags, no markup and no unsubscribe line. Save it; nothing is sent.
 
-## Step 3: Alert the key accounts team
+## Step 3: Alert the key accounts team every week
 
-Write it for the key accounts team channel in key accounts channel. For each account in "Enterprise Accounts Going Quiet", name the account and its employee count so the team can prioritize outreach before it becomes a renewal problem. Take names and addresses from the member list in the result of the step that built the list (at most 20, then how many more); never write a placeholder or ask the reader to paste anything in.
+Build an automation that runs every Monday at 08:00 on a schedule. Each run an analysis reads the accounts in the segment from "Build the enterprise list" and finds the quiet ones: accounts none of whose users did session start in the last 30 d. It writes plain-text lines: how many accounts are quiet, then each one's name, employee count and the date of its last session start (at most 20 accounts, then how many more). Then it emails these lines to the email addresses of the key accounts team, with one line asking the account managers to send their contact the email from "Draft a personal check-in". When no account is quiet, no email is sent. Nothing is sent to the accounts.

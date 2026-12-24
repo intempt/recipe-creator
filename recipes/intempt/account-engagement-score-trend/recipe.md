@@ -1,8 +1,8 @@
 ---
 frontmatter_id: account-engagement-score-trend
 slash_command: /account-engagement-score-trend
-description: Builds an engagement score on each account from its active users and click volume, and emails a weekly digest
-  of the top accounts, sharp drops, fast growers and single-threaded accounts.
+description: 'Emails a weekly digest that scores each account''s engagement from its active users and click volume: the top
+  accounts, sharp drops, fast growers and single-threaded accounts.'
 author:
   name: Intempt
   last_name: Technologies
@@ -12,8 +12,8 @@ classification:
   industry:
   - industry-agnostic
 portable:
-  summary: Scores each account's engagement from active users and clicks, and emails a weekly digest flagging drops, growth
-    and single-threaded accounts.
+  summary: A weekly email that scores each account's engagement from active users and clicks, and flags drops, growth and
+    single-threaded accounts.
   parameters:
   - name: score_user_weight
     type: number
@@ -63,21 +63,8 @@ portable:
     meaning: A user clicked on an element in the product
   steps:
   - id: s1
-    builds: attribute
-    uses:
-    - session_start_event
-    - click_event
-    - score_user_weight
-    - score_activity_weight
-    - comparison_window
-    instruction: Build a new attribute on accounts named "engagement_score". Its value is the number of the account's users
-      who did {session_start_event} in the last {comparison_window} times {score_user_weight}, plus the number of {click_event}
-      events by the account's users in the last {comparison_window} times {score_activity_weight}, rounded to a whole number.
-      It refreshes daily.
-  - id: s2
     builds: automation
     uses:
-    - s1
     - session_start_event
     - click_event
     - score_user_weight
@@ -88,17 +75,15 @@ portable:
     - growth_threshold
     - highlight_count
     - digest_recipients
-    dependsOn:
-    - s1
-    instruction: 'Build an automation that runs every Monday at 08:00 on a schedule. Each run it analyzes accounts by the
-      attribute from "Score account engagement" and writes these figures: the {highlight_count} accounts with the highest
-      score, by name; the accounts whose weekly score over the last {comparison_window} is more than {drop_threshold}% below
-      their weekly score over the {baseline_window} before, by name and count (the weekly score is the same formula worked
-      out for each week on its own, then averaged over the weeks of the period, so a short and a long period compare fairly);
-      the accounts whose score grew more than {growth_threshold}% on that comparison, by name and count; the {highlight_count}
-      accounts with the largest score growth against 7 days ago; the accounts whose average number of users per week doing
-      {session_start_event} fell over that comparison while their average {click_event} count per week changed less than 10%,
-      as single-threaded accounts. Then it emails these figures as plain-text lines, each with its window, to {digest_recipients}.
+    instruction: 'Build an automation that runs every Monday at 08:00 on a schedule. Each run an analysis works out a weekly
+      score per account from its users'' events: the number of its users who did {session_start_event} that week times {score_user_weight},
+      plus the number of their {click_event} events that week times {score_activity_weight}. The score of a period is the
+      average of its weekly scores. It writes plain-text lines, each with its window: the {highlight_count} accounts with
+      the highest score over the last {comparison_window}; how many accounts scored more than {drop_threshold}% lower over
+      the last {comparison_window} than over the {baseline_window} before; how many scored more than {growth_threshold}% higher
+      on that comparison; how many had fewer users per week doing {session_start_event} on that comparison while their {click_event}
+      events per week changed less than 10%, called single-threaded accounts. Each count names its {highlight_count} largest
+      changes. Then it emails these lines to {digest_recipients}. The score is in the email only, not saved on the accounts.
       Nothing else is sent.'
 ---
 
@@ -106,10 +91,6 @@ portable:
 
 Slash command: /account-engagement-score-trend
 
-## Step 1: Score account engagement
+## Step 1: Email the weekly engagement digest
 
-Build a new attribute on accounts named "engagement_score". Its value is the number of the account's users who did session start event in the last 4 w times 5, plus the number of click event events by the account's users in the last 4 w times 0.1, rounded to a whole number. It refreshes daily.
-
-## Step 2: Email the weekly engagement digest
-
-Build an automation that runs every Monday at 08:00 on a schedule. Each run it analyzes accounts by the attribute from "Score account engagement" and writes these figures: the 5 accounts with the highest score, by name; the accounts whose weekly score over the last 4 w is more than 30% below their weekly score over the 8 w before, by name and count (the weekly score is the same formula worked out for each week on its own, then averaged over the weeks of the period, so a short and a long period compare fairly); the accounts whose score grew more than 50% on that comparison, by name and count; the 5 accounts with the largest score growth against 7 days ago; the accounts whose average number of users per week doing session start event fell over that comparison while their average click event count per week changed less than 10%, as single-threaded accounts. Then it emails these figures as plain-text lines, each with its window, to the email addresses that get the digest. Nothing else is sent.
+Build an automation that runs every Monday at 08:00 on a schedule. Each run an analysis works out a weekly score per account from its users' events: the number of its users who did session start event that week times 5, plus the number of their click event events that week times 0.1. The score of a period is the average of its weekly scores. It writes plain-text lines, each with its window: the 5 accounts with the highest score over the last 4 w; how many accounts scored more than 30% lower over the last 4 w than over the 8 w before; how many scored more than 50% higher on that comparison; how many had fewer users per week doing session start event on that comparison while their click event events per week changed less than 10%, called single-threaded accounts. Each count names its 5 largest changes. Then it emails these lines to the email addresses that get the digest. The score is in the email only, not saved on the accounts. Nothing else is sent.
