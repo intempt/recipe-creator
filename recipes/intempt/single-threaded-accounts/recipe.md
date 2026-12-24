@@ -12,8 +12,8 @@ classification:
   industry:
   - saas-b2b-tech
 portable:
-  summary: Finds enterprise accounts with no logins for 30 days every week, emails the key accounts team their names, and
-    gives them a personal check-in email to send.
+  summary: 'Single-threaded accounts: finds enterprise accounts with no logins for 30 days every week, emails the key accounts
+    team, and saves a personal check-in email.'
   parameters:
   - name: employee_threshold
     type: number
