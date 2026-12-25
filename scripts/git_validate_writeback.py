@@ -6,8 +6,10 @@ to commit in ONE bot commit:
 
   recipes/<owner>/<frontmatter_id>/recipe.md    front matter `frontmatter_id`,
                                                 `slash_command`, `description`,
-                                                `author` (with `org_name`), then the
-                                                draft's prose, byte for byte
+                                                `author` (with `org_name`), the draft's
+                                                `classification` and `portable` when it
+                                                has them, then the draft's prose, byte
+                                                for byte
   recipes/<owner>/<frontmatter_id>/recipe.json  job 1's answer — the object job 1
                                                 got back — with the real key, the real
                                                 slash_command and `author.org_name`
@@ -115,7 +117,8 @@ def plan(pairs: list[tuple[dict, str]], root: str = ".") -> tuple[list[dict], li
         record = {**answer, "frontmatter_id": key, "slash_command": slash,
                   "description": description, "author": author}
         front = {"frontmatter_id": key, "slash_command": slash,
-                 "description": description, "author": author}
+                 "description": description, "author": author,
+                 **{field: meta[field] for field in ("classification", "portable") if meta.get(field)}}
         plans.append({"draft": draft, "folder": folder, "md": _md(front, body), "json": record})
     return plans, problems
 
