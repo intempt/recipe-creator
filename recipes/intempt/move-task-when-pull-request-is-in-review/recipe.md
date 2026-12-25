@@ -1,4 +1,6 @@
 ---
+frontmatter_id: move-task-when-pull-request-is-in-review
+slash_command: /move-task-when-pull-request-is-in-review
 description: Moves a task to Dev Review when a review is asked for or given on a GitHub pull request that names its key.
 author:
   name: Intempt Technologies
