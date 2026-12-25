@@ -2,8 +2,8 @@
   "frontmatter_id": "move-task-when-pull-request-merges",
   "title": "Move Task When Pull Request Merges",
   "slash_command": "/move-task-when-pull-request-merges",
-  "description": "Moves a task to product review when a GitHub pull request that names its key merges into main.",
-  "markdown": "# Move Task When Pull Request Merges\n\n## Description\n\nMoves a task to product review when a GitHub pull request that names its key merges into main.\n\n## Why this works\n\nMerging into the main branch is a clear sign that the work is done and ready for review, so it is a reliable moment to move the task forward. Limiting the automation to the main branch avoids moving tasks for merges into other branches. Because it only changes the stage, it stays predictable and easy to trust.\n\n## Steps\n\n### Step 1: Move the task to product review\n\nBuild an automation on tasks named \"Move task when its pull request merges\". It is triggered when the \"Task pull request merged\" event happens for a task and the event's Target branch is \"main\". It sets the Stage of that task to \"Product Review\". It runs every time the event happens for a task, and it does nothing else: it sends no message and changes no other field.\n",
+  "description": "Moves a task to Dev Review when the GitHub pull request that closes it merges into main.",
+  "markdown": "# Move Task When Pull Request Merges\n\n## Description\n\nMoves a task to Dev Review when the GitHub pull request that closes it merges into main.\n\n## Why this works\n\nKeeping task stages in sync with code by hand is easy to forget, so tying the stage change to the merge event keeps your board accurate without extra effort. Limiting it to merges into the main branch means work in progress on other branches doesn't move tasks too early. Keeping the automation to a single change makes it predictable and easy to trust.\n\n## Steps\n\n### Step 1: Move the task to review\n\nBuild an automation on tasks named \"Move task when its pull request merges\". It is triggered when the \"Task pull request merged\" event happens for a task and the event's Target branch is \"main\". It has one step after the trigger, Update attribute, which sets the \"Task stage\" attribute of that same task to \"dev_review\". It runs every time the event happens for a task, and it does nothing else: it sends no message and changes no other field.\n",
   "classification": {
     "industry": [
       "industry-agnostic"
@@ -20,8 +20,8 @@
   "steps": [
     {
       "id": "s1",
-      "title": "Move the task to product review",
-      "description": "Build an automation on tasks named \"Move task when its pull request merges\". It is triggered when the \"Task pull request merged\" event happens for a task and the event's Target branch is \"main\". It sets the Stage of that task to \"Product Review\". It runs every time the event happens for a task, and it does nothing else: it sends no message and changes no other field.",
+      "title": "Move the task to review",
+      "description": "Build an automation on tasks named \"Move task when its pull request merges\". It is triggered when the \"Task pull request merged\" event happens for a task and the event's Target branch is \"main\". It has one step after the trigger, Update attribute, which sets the \"Task stage\" attribute of that same task to \"dev_review\". It runs every time the event happens for a task, and it does nothing else: it sends no message and changes no other field.",
       "errors": [
         {
           "kind": "no_matching_action",
@@ -33,7 +33,7 @@
   "failed_steps": [
     {
       "id": "s1",
-      "title": "Move the task to product review",
+      "title": "Move the task to review",
       "errors": [
         {
           "kind": "no_matching_action",

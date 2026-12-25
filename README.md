@@ -94,6 +94,8 @@ using the banner image generated in Step 2 …
   [WRITING-STEPS.md](./WRITING-STEPS.md) has the long version.
 - `org_name` is a folder name: lowercase letters, digits and single hyphens.
 - Leave `frontmatter_id` out for a new recipe. CI picks it (see "How the key is chosen" below).
+- To publish the recipe in the catalog, add the `portable:` block
+  ([references/recipe-contract.md](./references/recipe-contract.md)). CI keeps it, and `classification`, as written.
 
 You can run the same checks locally before you push: `scripts/prerequisites_gate.sh`.
 
