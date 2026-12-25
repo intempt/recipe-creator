@@ -1,0 +1,45 @@
+{
+  "frontmatter_id": "move-task-when-pull-request-opens",
+  "title": "Move Task When Pull Request Opens",
+  "slash_command": "/move-task-when-pull-request-opens",
+  "description": "Moves a task to review as soon as a GitHub pull request that names its key opens.",
+  "markdown": "# Move Task When Pull Request Opens\n\n## Description\n\nMoves a task to review as soon as a GitHub pull request that names its key opens.\n\n## Why this works\n\nTying the stage change directly to the moment a pull request opens keeps the board accurate and saves people a manual update. Keeping the automation to one action makes it predictable, easy to trust, and simple to build on later.\n\n## Steps\n\n### Step 1: Move the task to review\n\nBuild an automation on tasks named \"Move task when its pull request opens\". It is triggered when the \"Task pull request opened\" event happens for a task. It sets the Stage of that task to \"Dev Review\". It runs every time the event happens for a task, and it does nothing else: it sends no message and changes no other field.\n",
+  "classification": {
+    "industry": [
+      "industry-agnostic"
+    ]
+  },
+  "complexity": "quick",
+  "author": {
+    "name": "Intempt Technologies",
+    "first_name": "Intempt",
+    "last_name": "Technologies",
+    "company": "Intempt",
+    "org_name": "intempt"
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Move the task to review",
+      "description": "Build an automation on tasks named \"Move task when its pull request opens\". It is triggered when the \"Task pull request opened\" event happens for a task. It sets the Stage of that task to \"Dev Review\". It runs every time the event happens for a task, and it does nothing else: it sends no message and changes no other field.",
+      "errors": [
+        {
+          "kind": "no_matching_action",
+          "message": "This step doesn't match anything Blu can do yet. Describe it differently."
+        }
+      ]
+    }
+  ],
+  "failed_steps": [
+    {
+      "id": "s1",
+      "title": "Move the task to review",
+      "errors": [
+        {
+          "kind": "no_matching_action",
+          "message": "This step doesn't match anything Blu can do yet. Describe it differently."
+        }
+      ]
+    }
+  ]
+}

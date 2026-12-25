@@ -1,7 +1,10 @@
 ---
-description: "Moves a task to review as soon as a GitHub pull request that names its key opens."
+frontmatter_id: move-task-when-pull-request-opens
+slash_command: /move-task-when-pull-request-opens
+description: Moves a task to review as soon as a GitHub pull request that names its key opens.
 author:
-  name: Intempt
+  name: Intempt Technologies
+  first_name: Intempt
   last_name: Technologies
   company: Intempt
   org_name: intempt

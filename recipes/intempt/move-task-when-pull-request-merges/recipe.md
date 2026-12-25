@@ -1,7 +1,10 @@
 ---
-description: "Moves a task to product review when a GitHub pull request that names its key merges into main."
+frontmatter_id: move-task-when-pull-request-merges
+slash_command: /move-task-when-pull-request-merges
+description: Moves a task to product review when a GitHub pull request that names its key merges into main.
 author:
-  name: Intempt
+  name: Intempt Technologies
+  first_name: Intempt
   last_name: Technologies
   company: Intempt
   org_name: intempt
