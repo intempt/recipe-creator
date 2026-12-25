@@ -1,0 +1,45 @@
+{
+  "frontmatter_id": "move-task-when-pull-request-opens",
+  "title": "Move Task When Pull Request Opens",
+  "slash_command": "/move-task-when-pull-request-opens",
+  "description": "Moves a task to In Progress as soon as a GitHub pull request that names its key opens.",
+  "markdown": "# Move Task When Pull Request Opens\n\n## Description\n\nMoves a task to In Progress as soon as a GitHub pull request that names its key opens.\n\n## Why this works\n\nTying the stage change directly to the pull request event keeps the board accurate without relying on people to remember to update it. Keeping the automation to a single action makes it easy to understand, trust and reuse, since it only touches the stage of the task that triggered it.\n\n## Steps\n\n### Step 1: Move the task to in progress\n\nBuild an automation on tasks named \"Move task when its pull request opens\". It is triggered when the \"Task pull request opened\" event happens for a task. It has one step after the trigger, Update attribute, which sets the \"Task stage\" attribute of that same task to \"in_progress\". It runs every time the event happens for a task, and it does nothing else: it sends no message and changes no other field.\n",
+  "classification": {
+    "industry": [
+      "industry-agnostic"
+    ]
+  },
+  "complexity": "quick",
+  "author": {
+    "name": "Intempt Technologies",
+    "first_name": "Intempt",
+    "last_name": "Technologies",
+    "company": "Intempt",
+    "org_name": "intempt"
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Move the task to in progress",
+      "description": "Build an automation on tasks named \"Move task when its pull request opens\". It is triggered when the \"Task pull request opened\" event happens for a task. It has one step after the trigger, Update attribute, which sets the \"Task stage\" attribute of that same task to \"in_progress\". It runs every time the event happens for a task, and it does nothing else: it sends no message and changes no other field.",
+      "errors": [
+        {
+          "kind": "no_matching_action",
+          "message": "This step doesn't match anything Blu can do yet. Describe it differently."
+        }
+      ]
+    }
+  ],
+  "failed_steps": [
+    {
+      "id": "s1",
+      "title": "Move the task to in progress",
+      "errors": [
+        {
+          "kind": "no_matching_action",
+          "message": "This step doesn't match anything Blu can do yet. Describe it differently."
+        }
+      ]
+    }
+  ]
+}

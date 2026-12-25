@@ -16,6 +16,7 @@ from support import ROOT  # noqa: F401  (puts scripts/ on sys.path)
 
 import check_recipe_consistency
 import git_validate_writeback as wb
+import portable
 import recipe_draft
 
 FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures" / "drafts"
@@ -81,6 +82,21 @@ class NewRecipe(Base):
         self.assertEqual(record["frontmatter_id"], "form-abandonment-nudge")
         self.assertEqual(record["author"]["org_name"], "intempt")
         self.assertEqual(record["steps"], answer()["steps"])
+        self.assertEqual(check_recipe_consistency.check(str(d)), [])
+
+    def test_the_portable_block_of_a_draft_reaches_the_recipe_so_the_catalog_can_publish_it(self):
+        text = (FIXTURES / "form-abandonment-nudge.md").read_text(encoding="utf-8")
+        steps = "".join(f"  - {{id: s{n}, builds: {kind}}}\n" for n, kind in
+                        enumerate(("segment", "image", "email"), 1))
+        block = ("classification: {industry: [ecommerce]}\nportable:\n  summary: Nudges people back.\n"
+                 "  parameters: []\n  requirements: []\n  steps:\n" + steps)
+        draft = self.draft("nudge.md", text.replace("\n---\n", "\n" + block + "---\n", 1))
+        _, problems = self.run_plan([(answer(), draft)])
+        self.assertEqual(problems, [])
+        d, (front, body), _ = self.written("intempt", "form-abandonment-nudge")
+        self.assertEqual(front["portable"]["summary"], "Nudges people back.")
+        self.assertEqual(front["classification"], {"industry": ["ecommerce"]})
+        self.assertEqual(portable.problems(portable.build(front, body)), [])
         self.assertEqual(check_recipe_consistency.check(str(d)), [])
 
     def test_the_second_fixture_with_leading_blank_lines(self):
