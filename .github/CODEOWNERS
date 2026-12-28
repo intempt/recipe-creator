@@ -1,0 +1,6 @@
+# Published recipes, drafts and the gates that publish them. A change here needs a
+# review from an Intempt maintainer once the staging ruleset requires code owner review.
+/recipes/   @romchik2612 @sidchaudhary
+/draft/     @romchik2612 @sidchaudhary
+/scripts/   @romchik2612 @sidchaudhary
+/.github/   @romchik2612 @sidchaudhary

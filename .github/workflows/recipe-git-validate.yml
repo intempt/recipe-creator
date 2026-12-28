@@ -51,9 +51,13 @@ on:
 jobs:
   # Runs on EVERY pull request to staging, label or not (see the header). It stays
   # red while a draft is in the tree. It is advisory: no ruleset requires it.
+  # A fork PR runs it too, on a GitHub-hosted runner: fork code never reaches the
+  # self-hosted runner, and it needs no secret. --fork drops the write-back bot
+  # exception, since job 3 never writes back to a fork.
   recipe-label:
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: intempt-ubuntu-github-runner
+    runs-on: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'intempt-ubuntu-github-runner' || 'ubuntu-latest' }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -64,8 +68,9 @@ jobs:
       - name: Install the YAML parser the scripts need
         run: pip install --quiet pyyaml
       - name: Only the write-back bot changes recipes/, and no draft is waiting
-        run: python3 scripts/recipe_label_gate.py --base "origin/${{ github.base_ref }}" --labels "$LABELS"
+        run: python3 scripts/recipe_label_gate.py --base "origin/$BASE_REF" --labels "$LABELS" ${{ github.event.pull_request.head.repo.full_name != github.repository && '--fork' || '' }}
         env:
+          BASE_REF: ${{ github.base_ref }}
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
 
   git-validate:

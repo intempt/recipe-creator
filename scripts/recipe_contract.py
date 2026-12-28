@@ -1,3 +1,4 @@
+import json
 import pathlib
 import re
 
@@ -189,6 +190,34 @@ def recipe_files(paths):
         path = pathlib.Path(path)
         found += sorted(path.glob("**/recipe.md")) if path.is_dir() else [path]
     return [p for p in found if git_front(p) is None]
+
+
+def all_recipe_files(paths):
+    """Every file the content scans read, whatever its format: each recipe.md (contract
+    and git-format), each recipe.json, and each draft/*.md. A path that does not exist
+    is skipped."""
+    found = set()
+    for path in paths:
+        path = pathlib.Path(path)
+        if path.is_dir():
+            found.update(path.glob("**/recipe.md"))
+            found.update(path.glob("**/recipe.json"))
+            drafts = [path] if path.name == "draft" else list(path.glob("**/draft"))
+            for folder in drafts:
+                found.update(p for p in folder.glob("*.md") if p.is_file())
+        elif path.is_file():
+            found.add(path)
+    return sorted(found)
+
+
+def json_text_fields(text):
+    """(where, string) for every string leaf of a recipe.json; one ("file", text) entry
+    when the text is not JSON, so the scan still reads all of it."""
+    try:
+        value = json.loads(text)
+    except ValueError:
+        return [("file", text)]
+    return list(text_fields(value))
 
 
 def availability(front):

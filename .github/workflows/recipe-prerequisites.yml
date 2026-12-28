@@ -48,9 +48,12 @@ on:
     branches: [staging, main]
 
 jobs:
+  # A fork PR runs on a GitHub-hosted runner with a read-only token and no secrets:
+  # fork code never reaches the self-hosted runner. Everything else stays in-cluster.
   prerequisites:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: intempt-ubuntu-github-runner
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'intempt-ubuntu-github-runner' || 'ubuntu-latest' }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -92,9 +95,9 @@ jobs:
         env:
           ENGINE_READ_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
       - name: No recipe or example carries prompt injection
-        run: python3 scripts/injection.py recipes examples
+        run: python3 scripts/injection.py recipes examples draft
       - name: No recipe or example carries a value that only exists in one workspace
-        run: python3 scripts/portability.py recipes examples
+        run: python3 scripts/portability.py recipes examples draft
       - name: Every recipe and example is normalised
         run: python3 scripts/normalise_recipe.py --check recipes examples
       - name: Every recipe.md meets the v2 contract the engine reads
